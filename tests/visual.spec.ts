@@ -50,14 +50,23 @@ for (const scenario of scenarios) {
     await expect(main.getByText(scenario.ready).first()).toBeVisible();
     await expect.poll(() => new URL(page.url()).pathname.replace(/\/$/, "")).toBe(scenario.path);
     // Controlled demonstrations affect only this browser page, never upstream files.
-    if (process.env.MEALIE_DEMO_MODE === "regression") {
+    const demoMode = process.env.MEALIE_DEMO_MODE === "visual-defects"
+      ? ({ VR05: "missing-content", VR06: "wrong-color", VR07: "regression", VR08: "blurred-content" } as Record<string, string>)[scenario.id]
+      : process.env.MEALIE_DEMO_MODE;
+    if (demoMode === "regression") {
       await page.addStyleTag({ content: "main { transform: translateX(48px) !important; }" });
-    } else if (process.env.MEALIE_DEMO_MODE === "intentional") {
+    } else if (demoMode === "intentional") {
       await main.evaluate(element => {
         (element as HTMLElement).style.setProperty("transition", "none", "important");
         (element as HTMLElement).style.setProperty("background-color", "#1e40af", "important");
       });
       await expect.poll(() => main.evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgb(30, 64, 175)");
+    } else if (demoMode === "missing-content") {
+      await page.addStyleTag({ content: "main { background-color: #6b7280 !important; } main * { visibility: hidden !important; }" });
+    } else if (demoMode === "wrong-color") {
+      await page.addStyleTag({ content: "main { background-color: #1e40af !important; }" });
+    } else if (demoMode === "blurred-content") {
+      await page.addStyleTag({ content: "main { filter: blur(6px) !important; }" });
     }
     expect(failures, "API and JavaScript errors").toEqual([]);
     await testInfo.attach("scenario", {
