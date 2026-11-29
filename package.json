@@ -12,7 +12,8 @@
     "test:list": "playwright test --list",
     "bootstrap": "node scripts/bootstrap.mjs",
     "test:smoke": "playwright test --project=smoke",
-    "test:demo": "node scripts/demo-regression.mjs"
+    "test:demo": "node scripts/demo-regression.mjs",
+    "test:visual:defects": "node scripts/demo-visual-defects.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",
